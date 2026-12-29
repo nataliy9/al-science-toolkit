@@ -3,274 +3,437 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>විද්‍යුත් රසායනය — Interactive Science Lab</title>
+<title>12. විද්‍යුත් රසායනය — Mega Interactive Science Lab</title>
 <style>
 :root{
- --bg:#050d1a;--panel:rgba(10,24,46,.84);--line:rgba(125,211,252,.25);
- --txt:#eef6ff;--muted:#9ec0e0;--cyan:#38bdf8;--mint:#34d399;--amber:#fbbf24;--rose:#fb7185;
+ --bg:#040b16;--panel:rgba(9,22,44,.88);--panel2:rgba(14,33,64,.72);
+ --line:rgba(125,211,252,.24);--txt:#eef6ff;--muted:#9ab9d9;
+ --cyan:#38bdf8;--mint:#34d399;--amber:#fbbf24;--rose:#fb7185;--violet:#a78bfa;
 }
 *{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;color:var(--txt);font-family:'Noto Sans Sinhala','Segoe UI',system-ui,sans-serif;
- background:
-  radial-gradient(circle at 18% 12%,rgba(56,189,248,.22),transparent 42%),
-  radial-gradient(circle at 85% 20%,rgba(52,211,153,.14),transparent 45%),
-  linear-gradient(180deg,#050e1c 0%,#091b33 55%,#040a14 100%);
+html,body{margin:0;min-height:100vh;color:var(--txt);font-family:'Noto Sans Sinhala','Segoe UI',system-ui,sans-serif;background:
+ radial-gradient(circle at 12% 8%,rgba(56,189,248,.22),transparent 38%),
+ radial-gradient(circle at 88% 15%,rgba(52,211,153,.14),transparent 42%),
+ radial-gradient(circle at 50% 100%,rgba(167,139,250,.14),transparent 50%),var(--bg);
 }
-header{
- position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
- background:rgba(5,13,26,.86);border-bottom:1px solid var(--line);
- padding:14px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+@media(max-width:960px){.app{grid-template-columns:1fr}}
+
+/* SIDEBAR */
+aside{
+ position:sticky;top:0;height:100vh;overflow:auto;padding:20px 16px;
+ background:rgba(4,12,24,.92);border-right:1px solid var(--line);backdrop-filter:blur(16px);
 }
-.brand{font-weight:900;font-size:17px;display:flex;align-items:center;gap:10px}
-.brand i{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint);display:inline-block}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tab{
- border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
- padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;
+@media(max-width:960px){aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}}
+.brand{font-weight:900;font-size:17px;letter-spacing:.4px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand span{width:11px;height:11px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px var(--mint)}
+.sub-brand{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.nav-sec{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#6fa0cc;margin:14px 0 6px;font-weight:800}
+.nav-btn{
+ width:100%;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid transparent;
+ background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-weight:700;margin-bottom:4px;
 }
-.tab.active{background:rgba(56,189,248,.2);color:#fff;border-color:var(--cyan)}
-main{max-width:1160px;margin:0 auto;padding:22px}
+.nav-btn:hover{background:rgba(255,255,255,.04);color:#fff}
+.nav-btn.active{background:rgba(56,189,248,.16);color:#fff;border-color:var(--line)}
+
+/* MAIN */
+main{padding:22px 24px 56px;max-width:1320px;width:100%}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.topbar h1{margin:0;font-size:clamp(20px,3vw,28px)}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(56,189,248,.14);border:1px solid var(--line);color:#bce6ff}
 .view{display:none}.view.active{display:block}
-.layout{display:grid;grid-template-columns:1.25fr .95fr;gap:18px}
-@media(max-width:900px){.layout{grid-template-columns:1fr}}
-.panel{
- background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;
- box-shadow:0 18px 40px rgba(0,0,0,.38);
-}
-h2,h3{margin:0 0 8px}
-.muted{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.chip{
- border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);
- padding:8px 12px;border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:700;
-}
-.chip.active{background:rgba(52,211,153,.18);border-color:var(--mint);color:#fff}
-.stage{
- position:relative;height:310px;border-radius:16px;overflow:hidden;
- border:1px solid rgba(125,211,252,.25);
- background:linear-gradient(180deg,#08182d 0%,#0b203b 42%,#071526 100%);
-}
-.wire{
- position:absolute;top:44px;left:22%;right:22%;height:4px;
- background:linear-gradient(90deg,var(--rose),var(--amber),var(--cyan));
- border-radius:99px;
-}
-.electron{
- position:absolute;top:38px;width:14px;height:14px;border-radius:50%;
- background:#fef08a;box-shadow:0 0 12px #fde047;
- animation:flow var(--spd,2.4s) linear infinite;opacity:0;
-}
-.stage.running .electron{opacity:1}
-@keyframes flow{from{left:22%}to{left:76%}}
-.tank{
- position:absolute;left:16%;right:16%;bottom:24px;height:185px;
- border:3px solid rgba(224,242,254,.65);border-top:0;border-radius:0 0 22px 22px;
- overflow:hidden;background:rgba(15,23,42,.4);
-}
-.sol{
- position:absolute;left:0;right:0;bottom:0;height:76%;
- background:rgba(56,189,248,.34);transition:background .4s ease;
-}
-.elec{
- position:absolute;top:-22px;width:28px;height:142px;border-radius:6px;
- background:#64748b;border:1px solid #cbd5e1;
-}
-.elec.a{left:24%}.elec.c{right:24%}
-.tag{
- position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
- font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px;
-}
-.bub{
- position:absolute;bottom:14px;width:8px;height:8px;border-radius:50%;
- background:rgba(255,255,255,.78);opacity:0;
-}
-.stage.running .bub{animation:rise 1.7s linear infinite}
-@keyframes rise{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(-135px);opacity:0}}
-.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
-button.btn{
- border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;
- background:linear-gradient(90deg,var(--cyan),var(--mint));color:#04121d;
-}
-button.sec{
- border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;
- border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;
-}
-.eq-box{
- margin-top:12px;padding:12px 14px;border-radius:12px;
- background:rgba(2,8,18,.72);border:1px solid rgba(52,211,153,.3);
- font-size:13px;line-height:1.7;
-}
-.eq-box code{color:var(--mint);font-weight:700;display:block}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
-.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(56,189,248,.18);color:#9ad8ff;margin-bottom:8px}
-.q-opt{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;cursor:pointer}
-.q-opt.ok{border-color:var(--mint);background:rgba(52,211,153,.2)}
-.q-opt.bad{border-color:var(--rose);background:rgba(251,113,133,.2)}
+
+.grid-lab{display:grid;grid-template-columns:1.35fr .95fr;gap:18px}
+@media(max-width:1080px){.grid-lab{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 20px 44px rgba(0,0,0,.38)}
+.panel h2,.panel h3{margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 12px}
+
+.exp-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.exp-tab{padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer;font-size:12px;font-weight:700}
+.exp-tab.active{background:linear-gradient(90deg,rgba(56,189,248,.28),rgba(52,211,153,.24));color:#fff;border-color:var(--mint)}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.ctrl{background:rgba(3,10,21,.72);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ctrl label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.ctrl input[type=range]{width:100%}
+
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:11px;padding:10px 15px;font-weight:800;cursor:pointer;background:linear-gradient(90deg,var(--cyan),var(--mint));color:#03121e}
+.btn.sec{background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--line)}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:rgba(2,9,18,.75);border:1px solid var(--line);border-radius:12px;padding:10px}
+.kpi small{display:block;font-size:11px;color:var(--muted)}
+.kpi strong{font-size:15px;color:var(--mint)}
+
+.eq-card{background:rgba(2,9,18,.78);border:1px solid rgba(52,211,153,.28);border-radius:13px;padding:13px;margin-top:10px}
+.eq-line{font-family:ui-monospace,Consolas,monospace;color:#7ef9c8;font-size:13px;margin:5px 0;word-break:break-word}
+.eq-line.net{color:#fde047;font-weight:700}
+
+.log{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow:auto}
+.log-item{padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.04);border-left:3px solid var(--cyan);font-size:12.5px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:15px}
+.note-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.note-card .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(167,139,250,.2);color:#ddd6fe;margin-bottom:8px}
+.search{width:100%;max-width:440px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(2,9,18,.8);color:#fff;margin-bottom:14px}
+
+.q-opt{display:block;width:100%;text-align:left;margin-top:7px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;cursor:pointer;font-size:13px}
+.q-opt.ok{border-color:var(--mint);background:rgba(52,211,153,.22)}
+.q-opt.bad{border-color:var(--rose);background:rgba(251,113,133,.22)}
+.exp-ans{margin-top:8px;font-size:12px;color:var(--amber);display:none}
+textarea{width:100%;min-height:200px;padding:13px;border-radius:12px;border:1px solid var(--line);background:rgba(2,9,18,.82);color:#fff;font-family:inherit;line-height:1.6}
+
+/* SVG ANIMATIONS */
+svg.lab-svg{width:100%;height:350px;border-radius:15px;background:linear-gradient(180deg,#061326 0%,#091d38 55%,#051020 100%);border:1px solid var(--line)}
+.flow-dot{animation:dashFlow var(--dur,2s) linear infinite}
+@keyframes dashFlow{to{stroke-dashoffset:-80}}
+.bubble-anim{animation:bubUp var(--bdur,2.2s) ease-in infinite}
+@keyframes bubUp{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(-95px);opacity:0}}
 </style>
 </head>
 <body>
+<div class="app">
+ <aside>
+  <div class="brand"><span></span>විද්‍යුත් රසායනය</div>
+  <div class="sub-brand">10–11 විද්‍යාව • 12 වන පාඩම (පිටු 78–97) • Interactive Mega Lab[cite: 3, 12]</div>
 
-<header>
- <div class="brand"><i></i>12. httgepto cri lolla— Lab</div>
- <nav class="tabs">
-  <button class="tab active" data-v="lab">Interactive Lab</button>
-  <button class="tab" data-v="notes">පොතේ සාරාංශය</button>
-  <button class="tab" data-v="quiz">ප්‍රශ්න පුහුණුව</button>
- </nav>
-</header>
+  <div class="nav-sec">ප්‍රධාන අංශ</div>
+  <button class="nav-btn active" data-view="lab">🧪 Interactive Lab Bench</button>
+  <button class="nav-btn" data-view="notes">📘 පොතේ සම්පූර්ණ සටහන්</button>
+  <button class="nav-btn" data-view="compare">⚖️ කෝෂ vs විච්ඡේදනය</button>
+  <button class="nav-btn" data-view="quiz">📝 Exam Quiz (8)</button>
+  <button class="nav-btn" data-view="notebook">✍️ මගේ Revision Notes</button>
 
-<main>
- <section id="lab" class="view active">
-  <div class="layout">
-   <div class="panel">
-    <h2>ප්‍රායෝගික පරීක්ෂණාගාරය</h2>
-    <p class="muted">පහත ක්‍රියාකාරකම තෝරා <b>ක්‍රියාත්මක කරන්න</b> ඔබා ඉලෙක්ට්‍රෝඩ, වායු බුබුලු සහ අර්ධ ප්‍රතික්‍රියා නිරීක්ෂණය කරන්න.</p>
+  <div class="nav-sec">ප්‍රායෝගික ඉක්මන් තේරීම්</div>
+  <button class="nav-btn" onclick="openLabExp('cell121')">• 12.1 Zn/H₂SO₄ සරල කෝෂය[cite: 3, 4]</button>
+  <button class="nav-btn" onclick="openLabExp('local122')">• 12.2 සෘජු Zn + H₂SO₄[cite: 4, 5]</button>
+  <button class="nav-btn" onclick="openLabExp('cuso4')">• 12.3 CuSO₄(aq) විච්ඡේදනය[cite: 6, 10]</button>
+  <button class="nav-btn" onclick="openLabExp('naclAq')">• 12.4 සාන්ද්‍ර NaCl(aq)[cite: 6, 9]</button>
+  <button class="nav-btn" onclick="openLabExp('water125')">• 12.5 තනුක H₂SO₄ / ජලය[cite: 10, 11]</button>
+  <button class="nav-btn" onclick="openLabExp('downs126')">• 12.6 උණු කළ NaCl (Downs)[cite: 8, 12]</button>
+  <button class="nav-btn" onclick="openLabExp('plate')">• විද්‍යුත් ලෝහාලේපනය[cite: 7, 12]</button>
+ </aside>
 
-    <div class="chips" id="expChips"></div>
+ <main>
+  <div class="topbar">
+   <div>
+    <h1 id="pageTitle">12. විද්‍යුත් රසායනය — Interactive Lab Bench</h1>
+    <div class="muted" style="margin:4px 0 0">රසායනික ශක්තිය ↔ විද්‍යුත් ශක්තිය • ඉලෙක්ට්‍රෝන ගමන, අයන හා සමීකරණ[cite: 3, 5, 6]</div>
+   </div>
+   <div class="pill-row">
+    <span class="pill" id="modePill">GALVANIC / CELL</span>
+    <span class="pill" id="statusPill">STANDBY</span>
+   </div>
+  </div>
 
-    <div class="stage" id="stage">
-     <div class="wire"></div>
-     <div class="electron" style="animation-delay:0s"></div>
-     <div class="electron" style="animation-delay:.8s"></div>
-     <div class="electron" style="animation-delay:1.6s"></div>
-     <div class="tank">
-      <div class="sol" id="sol"></div>
-      <div class="elec a"><div class="tag" id="tagA">A (+)</div></div>
-      <div class="elec c"><div class="tag" id="tagC">C (-)</div></div>
-      <div class="bub" style="left:28%;animation-delay:.1s"></div>
-      <div class="bub" style="left:31%;animation-delay:.7s"></div>
-      <div class="bub" style="left:70%;animation-delay:.3s"></div>
-      <div class="bub" style="left:73%;animation-delay:1.1s"></div>
+  <!-- LAB VIEW -->
+  <section id="lab" class="view active">
+   <div class="grid-lab">
+    <div class="panel">
+     <div class="exp-tabs" id="expTabs"></div>
+
+     <svg class="lab-svg" id="labSvg" viewBox="0 0 760 350">
+      <!-- Top circuit wire -->
+      <path d="M180,150 L180,58 L335,58 M425,58 L580,58 L580,150" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Power / Meter box -->
+      <rect x="335" y="30" width="90" height="56" rx="10" fill="#0f294a" stroke="#38bdf8" stroke-width="2"/>
+      <text x="380" y="54" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold" id="meterLabel">V / mA</text>
+      <text x="380" y="75" text-anchor="middle" fill="#34d399" font-size="14" font-weight="bold" id="meterVal">0.0 V</text>
+
+      <!-- Electron flow dashed overlay -->
+      <path id="ePath" d="M180,150 L180,58 L335,58 M425,58 L580,58 L580,150" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="8 12" opacity="0"/>
+
+      <!-- Tank -->
+      <rect x="115" y="148" width="530" height="176" rx="16" fill="rgba(15,23,42,.55)" stroke="#cbd5e1" stroke-width="3"/>
+      <rect id="liqRect" x="118" y="192" width="524" height="129" rx="12" fill="rgba(56,189,248,.32)"/>
+
+      <!-- Electrodes -->
+      <rect id="elecL" x="162" y="128" width="36" height="158" rx="5" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/>
+      <rect id="elecR" x="562" y="128" width="36" height="158" rx="5" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/>
+
+      <!-- Deposit layer on right electrode -->
+      <rect id="depositRect" x="557" y="194" width="10" height="0" rx="3" fill="#e07a5f" opacity="0"/>
+
+      <!-- Labels -->
+      <text x="180" y="308" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold" id="lblL">ඉලෙක්ට්‍රෝඩය A</text>
+      <text x="580" y="308" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold" id="lblR">ඉලෙක්ට්‍රෝඩය B</text>
+      <text x="380" y="295" text-anchor="middle" fill="#bae6fd" font-size="13" id="lblSol">ද්‍රාවණය</text>
+
+      <!-- Animated bubbles -->
+      <g id="bubLayer" opacity="0">
+       <circle cx="170" cy="255" r="5" fill="#fff" class="bubble-anim" style="--bdur:1.8s"/>
+       <circle cx="192" cy="268" r="4" fill="#bae6fd" class="bubble-anim" style="--bdur:2.4s"/>
+       <circle cx="570" cy="255" r="5" fill="#fff" class="bubble-anim" style="--bdur:1.9s"/>
+       <circle cx="592" cy="264" r="4" fill="#86efac" class="bubble-anim" style="--bdur:2.5s"/>
+      </g>
+     </svg>
+
+     <div class="controls">
+      <div class="ctrl">
+       <label><span>වෝල්ටීයතාව (V)</span><b id="vDisp">6 V</b></label>
+       <input type="range" id="vSlider" min="0" max="12" value="6" oninput="updateControls()">
+      </div>
+      <div class="ctrl">
+       <label><span>උෂ්ණත්වය (°C)</span><b id="tDisp">25 °C</b></label>
+       <input type="range" id="tSlider" min="25" max="850" value="25" oninput="updateControls()">
+      </div>
+      <div class="ctrl">
+       <label><span>සාන්ද්‍රණය</span><b id="cDisp">1.0 mol/dm³</b></label>
+       <input type="range" id="cSlider" min="1" max="5" value="2" oninput="updateControls()">
+      </div>
      </div>
+
+     <div class="btn-row">
+      <button class="btn" id="toggleBtn" onclick="toggleSim()">▶ පරිපථය සක්‍රීය කරන්න</button>
+      <button class="btn sec" onclick="stepEquations()">⚗️ සමීකරණ Highlight</button>
+      <button class="btn sec" onclick="resetSim()">↺ Reset</button>
+     </div>
+
+     <div class="eq-card" id="eqCard"></div>
     </div>
 
-    <div class="controls">
-     <button class="btn" id="runBtn" onclick="toggleRun()">▶ ක්‍රියාත්මක කරන්න</button>
-     <button class="sec" onclick="resetExp()">↺ Reset</button>
-     <label style="font-size:12.5px;color:var(--muted)">වෝල්ටීයතාව: <b id="vTxt">6V</b>
-      <input id="vInp" type="range" min="2" max="12" value="6" oninput="setVolt(this.value)">
-     </label>
+    <div class="panel">
+     <div class="kpis">
+      <div class="kpi"><small>ධාරාව (I)</small><strong id="kI">0.00 A</strong></div>
+      <div class="kpi"><small>ඇනෝඩය</small><strong id="kA">--</strong></div>
+      <div class="kpi"><small>කැතෝඩය</small><strong id="kC">--</strong></div>
+      <div class="kpi"><small>ප්‍රධාන ඵල</small><strong id="kP">--</strong></div>
+     </div>
+     <h3>නිරීක්ෂණ හා විස්තරය</h3>
+     <p class="muted" id="expDesc"></p>
+     <div class="eq-card" style="border-color:rgba(56,189,248,.35)">
+      <b style="color:#7dd3fc">පොතේ වැදගත් නිරීක්ෂණය:</b>
+      <div class="muted" id="expTip" style="margin:6px 0 0"></div>
+     </div>
+     <h3 style="margin-top:14px">Lab Log</h3>
+     <div class="log" id="labLog"></div>
     </div>
-
-    <div class="eq-box" id="eqBox"></div>
    </div>
+  </section>
 
+  <!-- NOTES VIEW -->
+  <section id="notes" class="view">
+   <input class="search" id="noteSearch" placeholder="සටහන් සොයන්න (උදා: Downs, CuSO4, සින්ක්, ලෝහාලේපනය)..." oninput="renderNotes()">
+   <div class="cards" id="notesGrid"></div>
+  </section>
+
+  <!-- COMPARE VIEW -->
+  <section id="compare" class="view">
    <div class="panel">
-    <h3>නිරීක්ෂණ වාර්තාව (Observations)</h3>
-    <p class="muted" id="obsSummary"></p>
-    <div id="obsLog" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto"></div>
+    <h2>විද්‍යුත් රසායනික කෝෂය vs විද්‍යුත් විච්ඡේදක කෝෂය</h2>
+    <div style="overflow:auto">
+     <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+      <thead>
+       <tr style="border-bottom:1px solid var(--line);color:var(--cyan);text-align:left">
+        <th style="padding:10px">ලක්ෂණය</th>
+        <th style="padding:10px">රසායනික කෝෂය (Galvanic)</th>
+        <th style="padding:10px">විද්‍යුත් විච්ඡේදක කෝෂය (Electrolytic)</th>
+       </tr>
+      </thead>
+      <tbody id="cmpBody"></tbody>
+     </table>
+    </div>
    </div>
-  </div>
- </section>
+  </section>
 
- <section id="notes" class="view">
-  <div class="cards">
-   <div class="card">
-    <span class="badge">මූලික මතකය</span>
-    <h3>ඔක්සිකරණය vs ඔක්සිකරණ හරණය</h3>
-    <p class="muted"><b>ඔක්සිකරණය (Oxidation):</b> ඉලෙක්ට්‍රෝන පිට කිරීම (උදා: Zn → Zn²⁺ + 2e).<br><b>ඔක්සිකරණ හරණය (Reduction):</b> ඉලෙක්ට්‍රෝන ලබා ගැනීම (උදා: 2H⁺ + 2e → H₂).</p>
+  <!-- QUIZ VIEW -->
+  <section id="quiz" class="view">
+   <div class="panel" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div><b>O/L Practice Quiz</b> — <span class="muted" style="margin:0">පිළිතුරු තෝරා ලකුණු බලන්න</span></div>
+    <div class="pill" id="scorePill">ලකුණු: 0 / 8</div>
    </div>
-   <div class="card">
-    <span class="badge">සරල කෝෂය</span>
-    <h3>Zn / තනුක H₂SO₄</h3>
-    <p class="muted">සින්ක් තහඩුවෙන් ඉලෙක්ට්‍රෝන පිටවී පරිපථය ඔස්සේ ගමන් කරයි. ද්‍රාවණයේ H⁺ අයන H₂ වායුව ලෙස පිටවේ.</p>
-   </div>
-   <div class="card">
-    <span class="badge">විද්‍යුත් විච්ඡේදනය</span>
-    <h3>Downs කෝෂය & ලෝහාලේපනය</h3>
-    <p class="muted">උණු කළ NaCl විද්‍යුත් විච්ඡේදනයෙන් Na(l) සහ Cl₂(g) ලැබේ. ලෝහාලේපනයේදී ආලේප කළ යුතු ලෝහය කැතෝඩය ලෙස ගනී.</p>
-   </div>
-  </div>
- </section>
+   <div class="cards" id="quizGrid"></div>
+  </section>
 
- <section id="quiz" class="view">
-  <div class="cards" id="quizBox"></div>
- </section>
-</main>
+  <!-- NOTEBOOK VIEW -->
+  <section id="notebook" class="view">
+   <div class="panel">
+    <h2>මගේ Revision Notes (Browser Storage)</h2>
+    <p class="muted">ඔබේ පෞද්ගලික කෙටි සටහන් මෙහි සුරැකේ.</p>
+    <textarea id="userNotes" placeholder="උදා: Downs කෝෂයේදී NaCl උණු කරන්නේ ද්‍රවාංකය අඩු කරන්නයි..."></textarea>
+    <div class="btn-row">
+     <button class="btn" onclick="saveUserNotes()">💾 Save Notes</button>
+     <span class="pill" id="saveMsg">Ready</span>
+    </div>
+   </div>
+  </section>
+ </main>
+</div>
 
 <script>
 const EXPS=[
  {
-  id:"cell",name:"1. Zn / H₂SO₄ සරල කෝෂය",
-  sol:"rgba(56,189,248,.34)",tagA:"Zn (-)",tagC:"Cu/Pt (+)",
-  sum:"සින්ක් දියවී Zn²⁺ සාදන අතර H₂ වායු බුබුලු නිකුත් වේ.",
-  eqs:["ඇනෝඩය/සෘණ: Zn(s) → Zn²⁺(aq) + 2e","කැතෝඩය/ධන: 2H⁺(aq) + 2e → H₂(g)"]
+  id:"cell121",title:"12.1 Zn / H₂SO₄ සරල කෝෂය",mode:"GALVANIC / CELL",
+  liq:"rgba(56,189,248,.30)",lblL:"Zn (-)",lblR:"Cu/Pt (+)",sol:"තනුක H₂SO₄(aq)",
+  A:"Zn (-)",C:"Cu/Pt (+)",P:"H₂(g) + ධාරාව",depColor:"#94a3b8",depH:0,
+  ox:"Zn(s) → Zn²⁺(aq) + 2e",red:"2H⁺(aq) + 2e → H₂(g)",net:"Zn(s) + 2H⁺(aq) → Zn²⁺(aq) + H₂(g)",
+  desc:"සින්ක් තහඩුවෙන් ඉලෙක්ට්‍රෝන පිටවී පරිපථය ඔස්සේ ගමන් කරයි[cite: 3, 4]. H⁺ අයන ඉලෙක්ට්‍රෝන ලබාගෙන H₂ වායුව ලෙස පිටවේ[cite: 3, 4].",
+  tip:"H₂SO₄(aq) → 2H⁺(aq) + SO₄²⁻(aq) විඝටනය නිසා ද්‍රාවණයේ H⁺ අයන පවතී[cite: 3]."
  },
  {
-  id:"cuso4",name:"2. CuSO₄(aq) විද්‍යුත් විච්ඡේදනය",
-  sol:"rgba(2,132,199,.68)",tagA:"ඇනෝඩ (+)",tagC:"කැතෝඩ (-)",
-  sum:"කැතෝඩයේ රතු-දුඹුරු Cu තැන්පත් වන අතර ඇනෝඩයේ O₂ වායුව සෑදේ.",
-  eqs:["කැතෝඩය: Cu²⁺(aq) + 2e → Cu(s)","ඇනෝඩය: 4OH⁻(aq) → O₂(g) + 2H₂O(l) + 4e"]
+  id:"local122",title:"12.2 සෘජු Zn + H₂SO₄",mode:"DIRECT REDOX",
+  liq:"rgba(52,211,153,.24)",lblL:"Zn තහඩුව",lblR:"වායු බුබුලු",sol:"තනුක H₂SO₄(aq)",
+  A:"Zn (Ox)",C:"H⁺ (Red)",P:"ZnSO₄ + H₂(g)",depColor:"#cbd5e1",depH:0,
+  ox:"Zn(s) → Zn²⁺(aq) + 2e",red:"2H⁺(aq) + 2e → H₂(g)",net:"Zn(s) + H₂SO₄(aq) → ZnSO₄(aq) + H₂(g)",
+  desc:"බාහිර පරිපථයක් නැතිව සින්ක් කෙලින්ම තනුක H₂SO₄ සමඟ ප්‍රතික්‍රියා කරයි[cite: 4, 5].",
+  tip:"ප්‍රතික්‍රියාවේදී තාපය පිටවන අතර H₂ බුබුලු සෑදේ[cite: 4, 5]."
  },
  {
-  id:"nacl",name:"3. සාන්ද්‍ර NaCl(aq) විද්‍යුත් විච්ඡේදනය",
-  sol:"rgba(52,211,153,.32)",tagA:"Cl₂ (+)",tagC:"H₂ (-)",
-  sum:"ඇනෝඩයේ Cl₂ සහ කැතෝඩයේ H₂ වායු ලැබේ; ද්‍රාවණය භාෂ්මික (NaOH) වේ.",
-  eqs:["ඇනෝඩය: 2Cl⁻(aq) → Cl₂(g) + 2e","කැතෝඩය: 2H₂O(l) + 2e → H₂(g) + 2OH⁻(aq)"]
+  id:"cuso4",title:"12.3 CuSO₄(aq) විච්ඡේදනය",mode:"ELECTROLYTIC",
+  liq:"rgba(2,132,199,.70)",lblL:"ඇනෝඩ (+)",lblR:"කැතෝඩ (-)",sol:"CuSO₄(aq) (කාබන් ඉලෙක්ට්‍රෝඩ)",
+  A:"C (+)",C:"C (-)",P:"Cu(s) + O₂(g)",depColor:"#d97706",depH:48,
+  ox:"4OH⁻(aq) → O₂(g) + 2H₂O(l) + 4e",red:"Cu²⁺(aq) + 2e → Cu(s)",net:"2Cu²⁺(aq) + 2H₂O(l) → 2Cu(s) + O₂(g) + 4H⁺(aq)",
+  desc:"කැතෝඩයේ රතු-දුඹුරු තඹ (Cu) තැන්පත් වන අතර ඇනෝඩයේ O₂ වායුව නිකුත් වේ[cite: 10].",
+  tip:"Cu²⁺ ඉවත් වන බැවින් ද්‍රාවණයේ නිල් පැහැය ක්‍රමයෙන් අඩු වේ[cite: 10]."
  },
  {
-  id:"plate",name:"4. විද්‍යුත් ලෝහාලේපනය (Cu)",
-  sol:"rgba(14,165,233,.52)",tagA:"Cu (+)",tagC:"භාණ්ඩය (-)",
-  sum:"Cu ඇනෝඩය දියවී කැතෝඩයේ ඇති ලෝහ භාණ්ඩය මත තුනී Cu තට්ටුවක් බැඳේ.",
-  eqs:["ඇනෝඩය: Cu(s) → Cu²⁺(aq) + 2e","කැතෝඩය: Cu²⁺(aq) + 2e → Cu(s)"]
+  id:"naclAq",title:"12.4 සාන්ද්‍ර NaCl(aq)",mode:"ELECTROLYTIC",
+  liq:"rgba(52,211,153,.32)",lblL:"ඇනෝඩ (+)",lblR:"කැතෝඩ (-)",sol:"සාන්ද්‍ර NaCl(aq)",
+  A:"Cl₂ (+)",C:"H₂ (-)",P:"Cl₂ + H₂ + NaOH",depColor:"#34d399",depH:0,
+  ox:"2Cl⁻(aq) → Cl₂(g) + 2e",red:"2H₂O(l) + 2e → H₂(g) + 2OH⁻(aq)",net:"2H₂O(l) + 2Cl⁻(aq) → H₂(g) + Cl₂(g) + 2OH⁻(aq)",
+  desc:"සාන්ද්‍ර ද්‍රාවණයේදී Cl⁻ ඔක්සිකරණය වී Cl₂(g) ද, ජලය හරහා H₂(g) සහ OH⁻ ද සෑදේ[cite: 9].",
+  tip:"ද්‍රාවණය භාෂ්මික (NaOH) බවට පත් වේ[cite: 9]."
+ },
+ {
+  id:"water125",title:"12.5 තනුක H₂SO₄ / ජලය",mode:"ELECTROLYTIC",
+  liq:"rgba(125,211,252,.28)",lblL:"ඇනෝඩ (+)",lblR:"කැතෝඩ (-)",sol:"තනුක H₂SO₄(aq)",
+  A:"O₂ (+)",C:"H₂ (-)",P:"2H₂(g) : 1O₂(g)",depColor:"#e2e8f0",depH:0,
+  ox:"4OH⁻(aq) → O₂(g) + 2H₂O(l) + 4e",red:"2H⁺(aq) + 2e → H₂(g)",net:"2H₂O(l) → 2H₂(g) + O₂(g)",
+  desc:"ජලයේ සන්නායකතාව වැඩි කිරීමට සුළු H₂SO₄ ප්‍රමාණයක් එකතු කරයි[cite: 11].",
+  tip:"කැතෝඩයේ H₂ පරිමාව ඇනෝඩයේ O₂ පරිමාව මෙන් දෙගුණයකි[cite: 11]."
+ },
+ {
+  id:"downs126",title:"12.6 Downs කෝෂය (උණු NaCl)",mode:"ELECTROLYTIC",
+  liq:"rgba(251,146,60,.52)",lblL:"ඇනෝඩ (+)",lblR:"කැතෝඩ (-)",sol:"උණු කළ NaCl(l) (~600°C)",
+  A:"Cl₂(g)",C:"Na(l)",P:"Na(l) + Cl₂(g)",depColor:"#f8fafc",depH:34,
+  ox:"2Cl⁻(l) → Cl₂(g) + 2e",red:"Na⁺(l) + e → Na(l)",net:"2Na⁺(l) + 2Cl⁻(l) → 2Na(l) + Cl₂(g)",
+  desc:"ජලය නොමැති නිසා Na⁺ හරණය වී ද්‍රව සෝඩියම් (Na) ලැබේ[cite: 8, 12].",
+  tip:"Na සහ Cl₂ එකිනෙක ගැටීම වැළැක්වීමට දැලක්/පටියක් යොදයි[cite: 8, 12]."
+ },
+ {
+  id:"plate",title:"විද්‍යුත් ලෝහාලේපනය",mode:"ELECTROPLATING",
+  liq:"rgba(14,165,233,.52)",lblL:"Cu ඇනෝඩ (+)",lblR:"භාණ්ඩය (-)",sol:"CuSO₄(aq) විද්‍යුත් විච්ඡේද්‍යය",
+  A:"Cu (දියවේ)",C:"භාණ්ඩය",P:"සිනිඳු Cu ආලේපය",depColor:"#ea580c",depH:62,
+  ox:"Cu(s) → Cu²⁺(aq) + 2e",red:"Cu²⁺(aq) + 2e → Cu(s)",net:"Cu(s)[ඇනෝඩ] → Cu(s)[කැතෝඩ]",
+  desc:"ආලේප කළ යුතු ලෝහ භාණ්ඩය කැතෝඩය ලෙසත්, ආලේප කරන ලෝහය ඇනෝඩය ලෙසත් ගනී[cite: 7, 12].",
+  tip:"පිරිසිදු මතුපිටක් සහ සුදුසු ධාරාවක් පවත්වා ගැනීමෙන් ඒකාකාර තට්ටුවක් ලැබේ[cite: 12]."
  }
 ];
 
-let cur=EXPS[0],running=false;
-const chips=document.getElementById("expChips");
-function renderChips(){
- chips.innerHTML=EXPS.map(e=>`<button class="chip ${e.id===cur.id?'active':''}" onclick="selectExp('${e.id}')">${e.name}</button>`).join("");
-}
-function selectExp(id){
- cur=EXPS.find(e=>e.id===id);
- sol.style.background=cur.sol;
- tagA.textContent=cur.tagA;tagC.textContent=cur.tagC;
- obsSummary.textContent=cur.sum;
- eqBox.innerHTML="<b>ප්‍රතික්‍රියා:</b>"+cur.eqs.map(x=>`<code>${x}</code>`).join("");
- renderChips();
- logMsg("තෝරා ගත්තා: "+cur.name);
-}
-function setVolt(v){
- vTxt.textContent=v+"V";
- document.querySelectorAll(".electron").forEach(el=>el.style.setProperty("--spd",(16/v).toFixed(2)+"s"));
-}
-function toggleRun(){
- running=!running;
- stage.classList.toggle("running",running);
- runBtn.textContent=running?"⏸ නතර කරන්න":"▶ ක්‍රියාත්මක කරන්න";
- logMsg(running?`පරීක්ෂණය ආරම්භ විය (${vInp.value}V).`:"පරීක්ෂණය නතර කළා.");
-}
-function resetExp(){running=false;stage.classList.remove("running");runBtn.textContent="▶ ක්‍රියාත්මක කරන්න";logMsg("Reset කළා.");}
-function logMsg(t){
- const d=document.createElement("div");
- d.style.cssText="padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid var(--cyan);font-size:12.5px";
- d.textContent=t;obsLog.prepend(d);
-}
+const NOTES=[
+ {tag:"12.1 කෝෂ",t:"සරල රසායනික කෝෂය",b:"රසායනික ප්‍රතික්‍රියාවකින් විද්‍යුතය නිපදවයි[cite: 3]. සින්ක් ඉලෙක්ට්‍රෝන පිට කරයි (ඔක්සිකරණය); H⁺ ලබා ගනී (හරණය)[cite: 3, 4]."},
+ {tag:"අයන",t:"ඉලෙක්ට්‍රෝන හුවමාරුව",b:"Zn(s) → Zn²⁺(aq) + 2e සහ 2H⁺(aq) + 2e → H₂(g) එකතු කළ විට අයනික සමීකරණය ලැබේ[cite: 3, 4]."},
+ {tag:"12.2 විච්ඡේදනය",t:"විද්‍යුත් විච්ඡේදනය",b:"විද්‍යුත් ධාරාවක් යවා සංයෝගයක් බිඳ දැමීමයි[cite: 6, 7]. ඇනෝඩයේ ඔක්සිකරණය; කැතෝඩයේ හරණය[cite: 6, 7]."},
+ {tag:"Downs",t:"උණු කළ NaCl",b:"ජලීය ද්‍රාවණය වෙනුවට උණු කළ NaCl භාවිත කරන්නේ Na ලබා ගැනීමටයි[cite: 8, 12]."},
+ {tag:"ආරක්ෂාව",t:"ලෝහ ආරක්ෂණය",b:"PVC ආවරණ, තීන්ත සහ විද්‍යුත් ලෝහාලේපනය මඟින් විඛාදනය අවම කරයි[cite: 12]."}
+];
 
-document.querySelectorAll(".tab").forEach(b=>{
- b.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");document.getElementById(b.dataset.v).classList.add("active");
+const ROWS=[
+ ["ශක්ති පරිවර්තනය","රසායනික → විද්‍යුත්","විද්‍යුත් → රසායනික"],
+ ["බාහිර බලය","අවශ්‍ය නැත (ස්වයංසිද්ධ)","DC ප්‍රභවයක් අවශ්‍යයි"],
+ ["ඇනෝඩය","සෘණ (-) — ඔක්සිකරණය","ධන (+) — ඔක්සිකරණය"],
+ ["කැතෝඩය","ධන (+) — හරණය","සෘණ (-) — හරණය"]
+];
+
+const QUIZ=[
+ {q:"සින්ක් (Zn) H₂SO₄ සමඟ ප්‍රතික්‍රියා කරන විට Zn ට සිදු වන්නේ:",o:["ඔක්සිකරණය","හරණය","උදාසීනීකරණය"],a:0,e:"Zn ඉලෙක්ට්‍රෝන 2ක් පිට කර Zn²⁺ බවට පත් වේ[cite: 3, 4]."},
+ {q:"විද්‍යුත් විච්ඡේදක කෝෂයක ඇනෝඩය:",o:["සෘණ (-)","ධන (+)","උදාසීන"],a:1,e:"විද්‍යුත් විච්ඡේදනයේදී ඇනෝඩය ධන (+) වේ[cite: 6, 7]."},
+ {q:"CuSO₄(aq) විච්ඡේදනයේදී කැතෝඩයේ සෑදෙන්නේ:",o:["O₂","Cu","Cl₂"],a:1,e:"Cu²⁺ + 2e → Cu(s)[cite: 10]."},
+ {q:"ජලය විද්‍යුත් විච්ඡේදනයේදී H₂ : O₂ පරිමාව අනුපාතය:",o:["1 : 2","2 : 1","1 : 1"],a:1,e:"2H₂O → 2H₂ + O₂[cite: 11]."},
+ {q:"Downs කෝෂයෙන් ලැබෙන ලෝහය:",o:["K","Na","Al"],a:1,e:"උණු කළ NaCl වලින් Na(l) ලැබේ[cite: 8, 12]."},
+ {q:"ලෝහාලේපනයේදී ආලේප කළ යුතු භාණ්ඩය:",o:["ඇනෝඩය","කැතෝඩය","ද්‍රාවණය"],a:1,e:"කැතෝඩය මත ලෝහය තැන්පත් වේ[cite: 7, 12]."},
+ {q:"සාන්ද්‍ර NaCl(aq) විච්ඡේදනයේදී ඇනෝඩයේ වායුව:",o:["H₂","Cl₂","O₂"],a:1,e:"2Cl⁻ → Cl₂ + 2e[cite: 9]."},
+ {q:"හරණ ප්‍රතික්‍රියාව යනු:",o:["e පිට කිරීම","e ලබා ගැනීම","O₂ එකතු වීම"],a:1,e:"ඉලෙක්ට්‍රෝන ලබා ගැනීම හරණයයි[cite: 3, 4]."}
+];
+
+let cur=EXPS[0],running=false,score=0,answered=0;
+
+function renderExpTabs(){
+ expTabs.innerHTML=EXPS.map(e=>`<button class="exp-tab ${e.id===cur.id?'active':''}" onclick="openLabExp('${e.id}')">${e.title}</button>`).join("");
+}
+function openLabExp(id){
+ cur=EXPS.find(e=>e.id===id);
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ document.querySelector('[data-view="lab"]').classList.add("active");
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+ lab.classList.add("active");
+ pageTitle.textContent="12. විද්‍යුත් රසායනය — "+cur.title;
+ modePill.textContent=cur.mode;
+ liqRect.setAttribute("fill",cur.liq);
+ lblL.textContent=cur.lblL;lblR.textContent=cur.lblR;lblSol.textContent=cur.sol;
+ kA.textContent=cur.A;kC.textContent=cur.C;kP.textContent=cur.P;
+ expDesc.textContent=cur.desc;expTip.textContent=cur.tip;
+ depositRect.setAttribute("fill",cur.depColor);
+ eqCard.innerHTML=`<b>අර්ධ හා සමස්ත ප්‍රතික්‍රියා:</b>
+  <div class="eq-line" id="eqOx">Ox: ${cur.ox}</div>
+  <div class="eq-line" id="eqRed">Red: ${cur.red}</div>
+  <div class="eq-line net" id="eqNet">Net: ${cur.net}</div>`;
+ renderExpTabs();updateControls();addLog("තෝරා ගත්තා: "+cur.title);
+}
+function updateControls(){
+ const v=+vSlider.value,t=+tSlider.value,c=+cSlider.value;
+ vDisp.textContent=v+" V";tDisp.textContent=t+" °C";cDisp.textContent=(c*0.5).toFixed(1)+" mol/dm³";
+ const i=running?(v*c*0.18):0;
+ kI.textContent=i.toFixed(2)+" A";
+ meterVal.textContent=running?(v+" V / "+i.toFixed(1)+"A"):"0.0 V";
+ ePath.style.setProperty("--dur",Math.max(.5,(14/(v||1))).toFixed(2)+"s");
+ depositRect.setAttribute("height",running?cur.depH:0);
+ depositRect.setAttribute("opacity",running&&cur.depH>0?".95":"0");
+}
+function toggleSim(){
+ running=!running;
+ statusPill.textContent=running?"ACTIVE":"STANDBY";
+ toggleBtn.textContent=running?"⏸ පරිපථය නතර කරන්න":"▶ පරිපථය සක්‍රීය කරන්න";
+ ePath.setAttribute("opacity",running?"1":"0");
+ bubLayer.setAttribute("opacity",running?"1":"0");
+ updateControls();
+ addLog(running?`${cur.title} ක්‍රියාත්මක වේ.`:"පරිපථය නතර කළා.");
+}
+function stepEquations(){
+ const n=document.getElementById("eqNet");
+ if(n){n.style.background="rgba(253,224,71,.14)";n.style.padding="4px 6px";n.style.borderRadius="6px";}
+ addLog("සමස්ත සමීකරණය highlight කළා.");
+}
+function resetSim(){running=false;vSlider.value=6;tSlider.value=25;cSlider.value=2;statusPill.textContent="STANDBY";toggleBtn.textContent="▶ පරිපථය සක්‍රීය කරන්න";ePath.setAttribute("opacity","0");bubLayer.setAttribute("opacity","0");updateControls();addLog("Lab reset කළා.");}
+function addLog(msg){const d=document.createElement("div");d.className="log-item";d.textContent=msg;labLog.prepend(d);}
+
+document.querySelectorAll(".nav-btn[data-view]").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById(btn.dataset.view).classList.add("active");
  };
 });
 
-const QS=[
- {q:"ඉලෙක්ට්‍රෝන පිට කිරීම හඳුන්වන්නේ:",o:["ඔක්සිකරණය","ඔක්සිකරණ හරණය","උදාසීනීකරණය"],a:0},
- {q:"විද්‍යුත් ලෝහාලේපනයේදී ආලේප කළ යුතු භාණ්ඩය සම්බන්ධ කරන්නේ:",o:["ඇනෝඩයට","කැතෝඩයට","දෙකටම"],a:1},
- {q:"CuSO₄(aq) විද්‍යුත් විච්ඡේදනයේදී කැතෝඩයේ තැන්පත් වන්නේ:",o:["O₂ වායුව","Cu ලෝහය","H₂ වායුව"],a:1}
-];
-quizBox.innerHTML=QS.map((item,i)=>`
- <div class="card"><h3>${i+1}. ${item.q}</h3>${item.o.map((op,j)=>`<button class="q-opt" onclick="ansQ(this,${j===item.a})">${op}</button>`).join("")}</div>
-`).join("");
-function ansQ(btn,ok){
+function renderNotes(){
+ const q=noteSearch.value.toLowerCase();
+ notesGrid.innerHTML=NOTES.filter(n=>(n.t+n.b+n.tag).toLowerCase().includes(q))
+  .map(n=>`<div class="note-card"><span class="tag">${n.tag}</span><h3>${n.t}</h3><p class="muted">${n.b}</p></div>`).join("");
+}
+cmpBody.innerHTML=ROWS.map(r=>`<tr style="border-bottom:1px solid rgba(125,211,252,.12)"><td style="padding:10px;font-weight:700">${r[0]}</td><td style="padding:10px">${r[1]}</td><td style="padding:10px">${r[2]}</td></tr>`).join("");
+
+quizGrid.innerHTML=QUIZ.map((item,i)=>`
+ <div class="note-card"><h3>${i+1}. ${item.q}</h3>
+ ${item.o.map((op,j)=>`<button class="q-opt" onclick="pickAns(this,${j===item.a},${i})">${op}</button>`).join("")}
+ <div class="exp-ans" id="exp_${i}">${item.e}</div></div>`).join("");
+function pickAns(btn,ok,i){
+ if(btn.parentElement.dataset.done)return;
+ btn.parentElement.dataset.done="1";answered++;
  btn.parentElement.querySelectorAll(".q-opt").forEach(b=>b.disabled=true);
- btn.classList.add(ok?"ok":"bad");
+ btn.classList.add(ok?"ok":"bad");if(ok)score++;
+ document.getElementById("exp_"+i).style.display="block";
+ scorePill.textContent=`ලකුණු: ${score} / ${QUIZ.length}`;
 }
 
-renderChips();selectExp("cell");setVolt(6);
+userNotes.value=localStorage.getItem("electro_notes_si")||"";
+function saveUserNotes(){localStorage.setItem("electro_notes_si",userNotes.value);saveMsg.textContent="Saved ✓";setTimeout(()=>saveMsg.textContent="Ready",1600);}
+
+renderExpTabs();openLabExp("cell121");renderNotes();
 </script>
 </body>
 </html>
