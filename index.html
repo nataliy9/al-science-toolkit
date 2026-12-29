@@ -1,468 +1,276 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="si">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A/L Virtual Science Lab | Physics & Chemistry</title>
+<title>විද්‍යුත් රසායනය — Interactive Science Lab</title>
 <style>
 :root{
- --bg:#040b14;
- --lab-grid:rgba(56,189,248,.07);
- --panel:rgba(9,20,38,.82);
- --line:rgba(125,211,252,.24);
- --txt:#e6f2ff;
- --muted:#8fb0cf;
- --cyan:#38bdf8;
- --mint:#34d399;
- --amber:#fbbf24;
- --rose:#fb7185;
+ --bg:#050d1a;--panel:rgba(10,24,46,.84);--line:rgba(125,211,252,.25);
+ --txt:#eef6ff;--muted:#9ec0e0;--cyan:#38bdf8;--mint:#34d399;--amber:#fbbf24;--rose:#fb7185;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100vh;color:var(--txt);font-family:'Segoe UI',system-ui,Arial,sans-serif;overflow-x:hidden}
-
-/* SCIENCE LAB BACKGROUND */
 body{
+ margin:0;min-height:100vh;color:var(--txt);font-family:'Noto Sans Sinhala','Segoe UI',system-ui,sans-serif;
  background:
-  radial-gradient(circle at 15% 12%,rgba(56,189,248,.22),transparent 42%),
-  radial-gradient(circle at 85% 18%,rgba(52,211,153,.14),transparent 44%),
-  radial-gradient(circle at 50% 105%,rgba(14,116,144,.28),transparent 55%),
-  linear-gradient(180deg,#050e1a 0%,#071526 55%,#040a12 100%);
+  radial-gradient(circle at 18% 12%,rgba(56,189,248,.22),transparent 42%),
+  radial-gradient(circle at 85% 20%,rgba(52,211,153,.14),transparent 45%),
+  linear-gradient(180deg,#050e1c 0%,#091b33 55%,#040a14 100%);
 }
-.lab-bg{
- position:fixed;inset:0;pointer-events:none;z-index:0;
- background-image:
-  linear-gradient(to right,var(--lab-grid) 1px,transparent 1px),
-  linear-gradient(to bottom,var(--lab-grid) 1px,transparent 1px);
- background-size:42px 42px;
- mask-image:radial-gradient(circle at 50% 35%,#000 35%,transparent 92%);
-}
-.lab-lamp{
- position:fixed;top:-90px;left:50%;transform:translateX(-50%);
- width:min(900px,120vw);height:210px;pointer-events:none;z-index:0;
- background:radial-gradient(ellipse at center,rgba(186,230,253,.22),transparent 70%);
- filter:blur(18px);
-}
-
-/* LOADING SCREEN */
-#loader{
- position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;
- background:radial-gradient(circle at 50% 40%,#0b2540,#030811 75%);
- transition:opacity .55s ease,visibility .55s ease;
-}
-#loader.done{opacity:0;visibility:hidden}
-.flask-loader{
- width:76px;height:88px;position:relative;margin-bottom:18px;
- border:2px solid rgba(125,211,252,.55);border-top:0;border-radius:0 0 28px 28px;
- overflow:hidden;background:rgba(15,23,42,.55);box-shadow:0 0 32px rgba(56,189,248,.25);
-}
-.flask-loader::before{
- content:"";position:absolute;top:-14px;left:22px;width:28px;height:16px;
- border:2px solid rgba(125,211,252,.55);border-bottom:0;border-radius:6px 6px 0 0;
-}
-.flask-liq{
- position:absolute;left:0;right:0;bottom:0;height:62%;
- background:linear-gradient(180deg,rgba(52,211,153,.75),rgba(2,132,199,.9));
- animation:liqWave 1.6s ease-in-out infinite alternate;
-}
-@keyframes liqWave{from{height:48%}to{height:76%}}
-.load-bar{width:260px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:12px}
-.load-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--mint));transition:width .25s}
-
-/* HEADER */
 header{
- position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);
- background:rgba(5,13,25,.82);border-bottom:1px solid var(--line);
- padding:13px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+ position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+ background:rgba(5,13,26,.86);border-bottom:1px solid var(--line);
+ padding:14px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
 }
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.8px}
-.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
-.nav{display:flex;gap:8px;flex-wrap:wrap}
-.nav button{
- border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);
+.brand{font-weight:900;font-size:17px;display:flex;align-items:center;gap:10px}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint);display:inline-block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{
+ border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
  padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;
 }
-.nav button.active{background:rgba(56,189,248,.18);color:#fff;border-color:var(--cyan)}
-
-main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px}
+.tab.active{background:rgba(56,189,248,.2);color:#fff;border-color:var(--cyan)}
+main{max-width:1160px;margin:0 auto;padding:22px}
 .view{display:none}.view.active{display:block}
-.lab-layout{display:grid;grid-template-columns:1.25fr .95fr;gap:18px}
-@media(max-width:900px){.lab-layout{grid-template-columns:1fr}}
-
+.layout{display:grid;grid-template-columns:1.25fr .95fr;gap:18px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
 .panel{
- background:var(--panel);backdrop-filter:blur(14px);
- border:1px solid var(--line);border-radius:18px;padding:18px;
- box-shadow:0 18px 42px rgba(0,0,0,.42);
+ background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;
+ box-shadow:0 18px 40px rgba(0,0,0,.38);
 }
-.panel h2,.panel h3{margin:0 0 10px;font-size:16px}
-.sub{color:var(--muted);font-size:12.5px;margin:0 0 14px;line-height:1.5}
-
-/* BENCH SCENE */
-.bench{
- position:relative;height:320px;border-radius:16px;overflow:hidden;
- border:1px solid rgba(125,211,252,.22);
- background:
-  radial-gradient(circle at 50% 25%,rgba(56,189,248,.14),transparent 55%),
-  linear-gradient(180deg,#09192e 0%,#0c2036 68%,#1a2533 68%,#111924 100%);
- display:flex;align-items:flex-end;justify-content:center;gap:34px;padding-bottom:44px;
-}
-.vessel{
- position:relative;width:136px;height:168px;
- border:3px solid rgba(224,242,254,.65);border-top:0;
- border-radius:8px 8px 26px 26px;overflow:hidden;
- background:rgba(15,23,42,.35);box-shadow:inset 0 0 24px rgba(255,255,255,.08);
-}
-.vessel.flask{width:146px;clip-path:polygon(34% 0,66% 0,66% 24%,100% 100%,0 100%,34% 24%);border-radius:0;border:0;background:rgba(186,230,253,.14)}
-.liquid{
- position:absolute;left:0;right:0;bottom:0;height:0%;
- background:rgba(56,189,248,.55);transition:height .45s ease,background .45s ease;
-}
-.precip{
- position:absolute;left:8%;right:8%;bottom:0;height:0;border-radius:0 0 20px 20px;
- opacity:0;transition:height .45s ease,opacity .45s ease;
-}
-.bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.bubble{
- position:absolute;bottom:8px;border-radius:50%;background:rgba(255,255,255,.65);
- animation:rise var(--d,1.8s) linear infinite;
-}
-@keyframes rise{
- 0%{transform:translateY(0) scale(.6);opacity:0}
- 20%{opacity:.9}
- 100%{transform:translateY(-150px) scale(1.15);opacity:0}
-}
-.burner{
- width:76px;display:flex;flex-direction:column;align-items:center;gap:4px;
-}
-.flame{
- width:28px;height:46px;border-radius:50% 50% 35% 35%;
- background:radial-gradient(circle at 50% 75%,#fff 10%,#38bdf8 48%,#2563eb 100%);
- opacity:0;transform:scale(.5);transition:.25s;filter:blur(.5px);
-}
-.flame.on{opacity:1;transform:scale(1);animation:flicker .14s infinite alternate}
-@keyframes flicker{from{transform:scale(1,.96)}to{transform:scale(1.06,1.08)}}
-.burner-base{width:54px;height:22px;border-radius:6px;background:#334155;border:1px solid #64748b}
-
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+h2,h3{margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chip{
  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);
- padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;
+ padding:8px 12px;border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:700;
 }
-.chip:hover,.chip.active{border-color:var(--mint);background:rgba(52,211,153,.16)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip.active{background:rgba(52,211,153,.18);border-color:var(--mint);color:#fff}
+.stage{
+ position:relative;height:310px;border-radius:16px;overflow:hidden;
+ border:1px solid rgba(125,211,252,.25);
+ background:linear-gradient(180deg,#08182d 0%,#0b203b 42%,#071526 100%);
+}
+.wire{
+ position:absolute;top:44px;left:22%;right:22%;height:4px;
+ background:linear-gradient(90deg,var(--rose),var(--amber),var(--cyan));
+ border-radius:99px;
+}
+.electron{
+ position:absolute;top:38px;width:14px;height:14px;border-radius:50%;
+ background:#fef08a;box-shadow:0 0 12px #fde047;
+ animation:flow var(--spd,2.4s) linear infinite;opacity:0;
+}
+.stage.running .electron{opacity:1}
+@keyframes flow{from{left:22%}to{left:76%}}
+.tank{
+ position:absolute;left:16%;right:16%;bottom:24px;height:185px;
+ border:3px solid rgba(224,242,254,.65);border-top:0;border-radius:0 0 22px 22px;
+ overflow:hidden;background:rgba(15,23,42,.4);
+}
+.sol{
+ position:absolute;left:0;right:0;bottom:0;height:76%;
+ background:rgba(56,189,248,.34);transition:background .4s ease;
+}
+.elec{
+ position:absolute;top:-22px;width:28px;height:142px;border-radius:6px;
+ background:#64748b;border:1px solid #cbd5e1;
+}
+.elec.a{left:24%}.elec.c{right:24%}
+.tag{
+ position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+ font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px;
+}
+.bub{
+ position:absolute;bottom:14px;width:8px;height:8px;border-radius:50%;
+ background:rgba(255,255,255,.78);opacity:0;
+}
+.stage.running .bub{animation:rise 1.7s linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(-135px);opacity:0}}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 button.btn{
- border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;
+ border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;
  background:linear-gradient(90deg,var(--cyan),var(--mint));color:#04121d;
 }
 button.sec{
- border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);
- border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;
+ border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;
+ border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;
 }
-.status-box{
- margin-top:12px;padding:12px;border-radius:12px;
- background:rgba(2,8,16,.72);border:1px solid rgba(125,211,252,.2);font-size:13px;line-height:1.5;
+.eq-box{
+ margin-top:12px;padding:12px 14px;border-radius:12px;
+ background:rgba(2,8,18,.72);border:1px solid rgba(52,211,153,.3);
+ font-size:13px;line-height:1.7;
 }
-.log{
- max-height:250px;overflow:auto;display:flex;flex-direction:column;gap:8px;
-}
-.log-item{
- padding:9px 11px;border-radius:10px;font-size:12px;
- background:rgba(255,255,255,.04);border-left:3px solid var(--cyan);
-}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
-label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-input[type=range]{width:100%}
-canvas{width:100%;height:190px;border-radius:12px;background:#030913;border:1px solid var(--line)}
-.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.kpi div{flex:1 1 110px;padding:10px;border-radius:12px;background:rgba(2,8,16,.65);border:1px solid var(--line)}
-.kpi span{display:block;font-size:11px;color:var(--muted)}
-.kpi strong{font-size:17px;color:var(--mint)}
+.eq-box code{color:var(--mint);font-weight:700;display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(56,189,248,.18);color:#9ad8ff;margin-bottom:8px}
+.q-opt{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;cursor:pointer}
+.q-opt.ok{border-color:var(--mint);background:rgba(52,211,153,.2)}
+.q-opt.bad{border-color:var(--rose);background:rgba(251,113,133,.2)}
 </style>
 </head>
 <body>
 
-<div class="lab-bg"></div>
-<div class="lab-lamp"></div>
-
-<!-- LOADING PAGE -->
-<div id="loader">
- <div class="flask-loader"><div class="flask-liq"></div></div>
- <div style="font-weight:900;letter-spacing:2px;font-size:18px">A/L VIRTUAL SCIENCE LAB</div>
- <div id="loadText" style="color:var(--muted);font-size:12.5px;margin-top:6px">Calibrating glassware & sensors...</div>
- <div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
-</div>
-
 <header>
- <div class="brand"><span class="dot"></span>A/L SCIENCE LAB</div>
- <nav class="nav">
-  <button class="active" data-tab="chem">Chemistry Bench</button>
-  <button data-tab="phys">Physics Apparatus</button>
+ <div class="brand"><i></i>12. විද්‍යුත් රසායනය — Lab</div>
+ <nav class="tabs">
+  <button class="tab active" data-v="lab">Interactive Lab</button>
+  <button class="tab" data-v="notes">පොතේ සාරාංශය</button>
+  <button class="tab" data-v="quiz">ප්‍රශ්න පුහුණුව</button>
  </nav>
 </header>
 
 <main>
- <!-- CHEMISTRY LAB -->
- <section id="chem" class="view active">
-  <div class="lab-layout">
+ <section id="lab" class="view active">
+  <div class="layout">
    <div class="panel">
-    <h2>Chemistry Reaction Bench</h2>
-    <p class="sub">Liquids, gases, reagents, glassware සහ Bunsen burner එක mix කරලා observation බලන්න.</p>
+    <h2>ප්‍රායෝගික පරීක්ෂණාගාරය</h2>
+    <p class="muted">පහත ක්‍රියාකාරකම තෝරා <b>ක්‍රියාත්මක කරන්න</b> ඔබා ඉලෙක්ට්‍රෝඩ, වායු බුබුලු සහ අර්ධ ප්‍රතික්‍රියා නිරීක්ෂණය කරන්න.</p>
 
-    <div class="bench" id="bench">
-     <div class="vessel" id="beaker">
-      <div class="liquid" id="liq"></div>
-      <div class="precip" id="ppt"></div>
-      <div class="bubbles" id="bubbles"></div>
+    <div class="chips" id="expChips"></div>
+
+    <div class="stage" id="stage">
+     <div class="wire"></div>
+     <div class="electron" style="animation-delay:0s"></div>
+     <div class="electron" style="animation-delay:.8s"></div>
+     <div class="electron" style="animation-delay:1.6s"></div>
+     <div class="tank">
+      <div class="sol" id="sol"></div>
+      <div class="elec a"><div class="tag" id="tagA">A (+)</div></div>
+      <div class="elec c"><div class="tag" id="tagC">C (-)</div></div>
+      <div class="bub" style="left:28%;animation-delay:.1s"></div>
+      <div class="bub" style="left:31%;animation-delay:.7s"></div>
+      <div class="bub" style="left:70%;animation-delay:.3s"></div>
+      <div class="bub" style="left:73%;animation-delay:1.1s"></div>
      </div>
-     <div class="burner">
-      <div class="flame" id="flame"></div>
-      <div class="burner-base"></div>
-      <small style="color:var(--muted);font-size:11px">Bunsen</small>
-     </div>
     </div>
 
-    <div style="margin-top:14px">
-     <div class="sub" style="margin-bottom:6px"><b>Liquids & Reagents</b></div>
-     <div class="chips" id="liqChips"></div>
-     <div class="sub" style="margin-bottom:6px"><b>Gases (Bubble / Test)</b></div>
-     <div class="chips" id="gasChips"></div>
+    <div class="controls">
+     <button class="btn" id="runBtn" onclick="toggleRun()">▶ ක්‍රියාත්මක කරන්න</button>
+     <button class="sec" onclick="resetExp()">↺ Reset</button>
+     <label style="font-size:12.5px;color:var(--muted)">වෝල්ටීයතාව: <b id="vTxt">6V</b>
+      <input id="vInp" type="range" min="2" max="12" value="6" oninput="setVolt(this.value)">
+     </label>
     </div>
 
-    <div class="actions">
-     <button class="btn" onclick="addSelected()">+ Add to Beaker</button>
-     <button class="sec" onclick="toggleBurner()">🔥 Toggle Flame</button>
-     <button class="sec" onclick="stirMix()">🌀 Stir</button>
-     <button class="sec" onclick="resetLab()">Reset Beaker</button>
-    </div>
-
-    <div class="status-box" id="chemStatus">
-     <b>Contents:</b> Empty &nbsp;|&nbsp; <b>pH:</b> 7.0 &nbsp;|&nbsp; <b>Temp:</b> 25°C
-    </div>
+    <div class="eq-box" id="eqBox"></div>
    </div>
 
    <div class="panel">
-    <h3>Lab Apparatus & Observation Log</h3>
-    <p class="sub">Reagents, gases, සහ safety notes.</p>
-    <div class="kpi">
-     <div><span>VOL</span><strong id="kVol">0 mL</strong></div>
-     <div><span>TEMP</span><strong id="kTemp">25 °C</strong></div>
-     <div><span>STATE</span><strong id="kState">Clear</strong></div>
-    </div>
-    <div style="margin-top:14px" class="log" id="log"></div>
+    <h3>නිරීක්ෂණ වාර්තාව (Observations)</h3>
+    <p class="muted" id="obsSummary"></p>
+    <div id="obsLog" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto"></div>
    </div>
   </div>
  </section>
 
- <!-- PHYSICS LAB -->
- <section id="phys" class="view">
-  <div class="grid2">
-   <div class="panel">
-    <h3>Circuit & Multimeter Bench</h3>
-    <p class="sub">DC Source, Resistor සහ Ammeter/Voltmeter simulation.</p>
-    <label>Voltage V: <b id="vLbl">12 V</b></label>
-    <input type="range" id="vRange" min="1" max="24" value="12" oninput="calcCircuit()">
-    <label>Resistance R: <b id="rLbl">6 Ω</b></label>
-    <input type="range" id="rRange" min="1" max="30" value="6" oninput="calcCircuit()">
-    <div class="kpi">
-     <div><span>CURRENT (I)</span><strong id="iOut">2.00 A</strong></div>
-     <div><span>POWER (P)</span><strong id="pOut">24.0 W</strong></div>
-     <div><span>LAMP</span><strong id="lOut">Bright</strong></div>
-    </div>
+ <section id="notes" class="view">
+  <div class="cards">
+   <div class="card">
+    <span class="badge">මූලික මතකය</span>
+    <h3>ඔක්සිකරණය vs ඔක්සිකරණ හරණය</h3>
+    <p class="muted"><b>ඔක්සිකරණය (Oxidation):</b> ඉලෙක්ට්‍රෝන පිට කිරීම (උදා: Zn → Zn²⁺ + 2e).<br><b>ඔක්සිකරණ හරණය (Reduction):</b> ඉලෙක්ට්‍රෝන ලබා ගැනීම (උදා: 2H⁺ + 2e → H₂).</p>
    </div>
-
-   <div class="panel">
-    <h3>Thin Lens & Optics Bench</h3>
-    <p class="sub">Focal length (f) සහ Object distance (u) අනුව Image nature.</p>
-    <label>Focal Length f: <b id="fLbl">15 cm</b></label>
-    <input type="range" id="fRange" min="5" max="40" value="15" oninput="calcLens()">
-    <label>Object Distance u: <b id="uLbl">30 cm</b></label>
-    <input type="range" id="uRange" min="6" max="80" value="30" oninput="calcLens()">
-    <div class="kpi">
-     <div><span>IMAGE v</span><strong id="vOut">30.0 cm</strong></div>
-     <div><span>MAGNIFICATION</span><strong id="mOut">-1.00x</strong></div>
-     <div><span>TYPE</span><strong id="tOut">Real, Inv</strong></div>
-    </div>
+   <div class="card">
+    <span class="badge">සරල කෝෂය</span>
+    <h3>Zn / තනුක H₂SO₄</h3>
+    <p class="muted">සින්ක් තහඩුවෙන් ඉලෙක්ට්‍රෝන පිටවී පරිපථය ඔස්සේ ගමන් කරයි. ද්‍රාවණයේ H⁺ අයන H₂ වායුව ලෙස පිටවේ.</p>
    </div>
-
-   <div class="panel" style="grid-column:1/-1">
-    <h3>Cathode Ray / Wave Oscilloscope</h3>
-    <div class="row" style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px">
-     <div style="flex:1;min-width:180px">
-      <label>Frequency f: <b id="frLbl">3 Hz</b></label>
-      <input type="range" id="frRange" min="1" max="10" value="3" oninput="frLbl.textContent=this.value+' Hz'">
-     </div>
-     <div style="flex:1;min-width:180px">
-      <label>Amplitude A: <b id="amLbl">45 px</b></label>
-      <input type="range" id="amRange" min="10" max="75" value="45" oninput="amLbl.textContent=this.value+' px'">
-     </div>
-    </div>
-    <canvas id="scope" width="900" height="190"></canvas>
+   <div class="card">
+    <span class="badge">විද්‍යුත් විච්ඡේදනය</span>
+    <h3>Downs කෝෂය & ලෝහාලේපනය</h3>
+    <p class="muted">උණු කළ NaCl විද්‍යුත් විච්ඡේදනයෙන් Na(l) සහ Cl₂(g) ලැබේ. ලෝහාලේපනයේදී ආලේප කළ යුතු ලෝහය කැතෝඩය ලෙස ගනී.</p>
    </div>
   </div>
+ </section>
+
+ <section id="quiz" class="view">
+  <div class="cards" id="quizBox"></div>
  </section>
 </main>
 
 <script>
-// Loader
-const loadSteps=[
- [28,"Loading glassware & reagents..."],
- [64,"Initializing physics sensors..."],
- [92,"Checking fume-hood safety..."],
- [100,"Lab ready."]
-];
-let li=0;
-const lIv=setInterval(()=>{
- if(li<loadSteps.length){
-  loadFill.style.width=loadSteps[li][0]+"%";
-  loadText.textContent=loadSteps[li][1];
-  li++;
- }else{
-  clearInterval(lIv);
-  setTimeout(()=>loader.classList.add("done"),220);
+const EXPS=[
+ {
+  id:"cell",name:"1. Zn / H₂SO₄ සරල කෝෂය",
+  sol:"rgba(56,189,248,.34)",tagA:"Zn (-)",tagC:"Cu/Pt (+)",
+  sum:"සින්ක් දියවී Zn²⁺ සාදන අතර H₂ වායු බුබුලු නිකුත් වේ.",
+  eqs:["ඇනෝඩය/සෘණ: Zn(s) → Zn²⁺(aq) + 2e","කැතෝඩය/ධන: 2H⁺(aq) + 2e → H₂(g)"]
+ },
+ {
+  id:"cuso4",name:"2. CuSO₄(aq) විද්‍යුත් විච්ඡේදනය",
+  sol:"rgba(2,132,199,.68)",tagA:"ඇනෝඩ (+)",tagC:"කැතෝඩ (-)",
+  sum:"කැතෝඩයේ රතු-දුඹුරු Cu තැන්පත් වන අතර ඇනෝඩයේ O₂ වායුව සෑදේ.",
+  eqs:["කැතෝඩය: Cu²⁺(aq) + 2e → Cu(s)","ඇනෝඩය: 4OH⁻(aq) → O₂(g) + 2H₂O(l) + 4e"]
+ },
+ {
+  id:"nacl",name:"3. සාන්ද්‍ර NaCl(aq) විද්‍යුත් විච්ඡේදනය",
+  sol:"rgba(52,211,153,.32)",tagA:"Cl₂ (+)",tagC:"H₂ (-)",
+  sum:"ඇනෝඩයේ Cl₂ සහ කැතෝඩයේ H₂ වායු ලැබේ; ද්‍රාවණය භාෂ්මික (NaOH) වේ.",
+  eqs:["ඇනෝඩය: 2Cl⁻(aq) → Cl₂(g) + 2e","කැතෝඩය: 2H₂O(l) + 2e → H₂(g) + 2OH⁻(aq)"]
+ },
+ {
+  id:"plate",name:"4. විද්‍යුත් ලෝහාලේපනය (Cu)",
+  sol:"rgba(14,165,233,.52)",tagA:"Cu (+)",tagC:"භාණ්ඩය (-)",
+  sum:"Cu ඇනෝඩය දියවී කැතෝඩයේ ඇති ලෝහ භාණ්ඩය මත තුනී Cu තට්ටුවක් බැඳේ.",
+  eqs:["ඇනෝඩය: Cu(s) → Cu²⁺(aq) + 2e","කැතෝඩය: Cu²⁺(aq) + 2e → Cu(s)"]
  }
-},340);
+];
 
-// Tabs
-document.querySelectorAll(".nav button").forEach(btn=>{
- btn.onclick=()=>{
-  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
-  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById(btn.dataset.tab).classList.add("active");
+let cur=EXPS[0],running=false;
+const chips=document.getElementById("expChips");
+function renderChips(){
+ chips.innerHTML=EXPS.map(e=>`<button class="chip ${e.id===cur.id?'active':''}" onclick="selectExp('${e.id}')">${e.name}</button>`).join("");
+}
+function selectExp(id){
+ cur=EXPS.find(e=>e.id===id);
+ sol.style.background=cur.sol;
+ tagA.textContent=cur.tagA;tagC.textContent=cur.tagC;
+ obsSummary.textContent=cur.sum;
+ eqBox.innerHTML="<b>ප්‍රතික්‍රියා:</b>"+cur.eqs.map(x=>`<code>${x}</code>`).join("");
+ renderChips();
+ logMsg("තෝරා ගත්තා: "+cur.name);
+}
+function setVolt(v){
+ vTxt.textContent=v+"V";
+ document.querySelectorAll(".electron").forEach(el=>el.style.setProperty("--spd",(16/v).toFixed(2)+"s"));
+}
+function toggleRun(){
+ running=!running;
+ stage.classList.toggle("running",running);
+ runBtn.textContent=running?"⏸ නතර කරන්න":"▶ ක්‍රියාත්මක කරන්න";
+ logMsg(running?`පරීක්ෂණය ආරම්භ විය (${vInp.value}V).`:"පරීක්ෂණය නතර කළා.");
+}
+function resetExp(){running=false;stage.classList.remove("running");runBtn.textContent="▶ ක්‍රියාත්මක කරන්න";logMsg("Reset කළා.");}
+function logMsg(t){
+ const d=document.createElement("div");
+ d.style.cssText="padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid var(--cyan);font-size:12.5px";
+ d.textContent=t;obsLog.prepend(d);
+}
+
+document.querySelectorAll(".tab").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");document.getElementById(b.dataset.v).classList.add("active");
  };
 });
 
-// Chemistry Lab
-const LIQUIDS=[
- {id:"H2O",name:"H₂O (Water)",color:"rgba(125,211,252,.45)"},
- {id:"HCl",name:"HCl (Acid)",color:"rgba(253,224,71,.38)"},
- {id:"NaOH",name:"NaOH (Base)",color:"rgba(167,243,208,.45)"},
- {id:"CuSO4",name:"CuSO₄",color:"rgba(14,165,233,.72)"},
- {id:"AgNO3",name:"AgNO₃",color:"rgba(226,232,240,.42)"},
- {id:"KI",name:"KI",color:"rgba(254,240,138,.48)"}
+const QS=[
+ {q:"ඉලෙක්ට්‍රෝන පිට කිරීම හඳුන්වන්නේ:",o:["ඔක්සිකරණය","ඔක්සිකරණ හරණය","උදාසීනීකරණය"],a:0},
+ {q:"විද්‍යුත් ලෝහාලේපනයේදී ආලේප කළ යුතු භාණ්ඩය සම්බන්ධ කරන්නේ:",o:["ඇනෝඩයට","කැතෝඩයට","දෙකටම"],a:1},
+ {q:"CuSO₄(aq) විද්‍යුත් විච්ඡේදනයේදී කැතෝඩයේ තැන්පත් වන්නේ:",o:["O₂ වායුව","Cu ලෝහය","H₂ වායුව"],a:1}
 ];
-const GASES=[
- {id:"CO2",name:"CO₂ Gas"},
- {id:"O2",name:"O₂ Gas"},
- {id:"H2",name:"H₂ Gas"},
- {id:"Cl2",name:"Cl₂ Gas"},
- {id:"NH3",name:"NH₃ Gas"}
-];
-let selected={kind:"liq",id:"CuSO4"};
-const added=new Set();
-let vol=0,temp=25,burnerOn=false,pptColor="",pptHeight=0;
+quizBox.innerHTML=QS.map((item,i)=>`
+ <div class="card"><h3>${i+1}. ${item.q}</h3>${item.o.map((op,j)=>`<button class="q-opt" onclick="ansQ(this,${j===item.a})">${op}</button>`).join("")}</div>
+`).join("");
+function ansQ(btn,ok){
+ btn.parentElement.querySelectorAll(".q-opt").forEach(b=>b.disabled=true);
+ btn.classList.add(ok?"ok":"bad");
+}
 
-function renderChips(){
- liqChips.innerHTML=LIQUIDS.map(x=>`<button class="chip ${selected.id===x.id?'active':''}" onclick="pick('liq','${x.id}',this)">${x.name}</button>`).join("");
- gasChips.innerHTML=GASES.map(x=>`<button class="chip ${selected.id===x.id?'active':''}" onclick="pick('gas','${x.id}',this)">${x.name}</button>`).join("");
-}
-function pick(kind,id,el){
- selected={kind,id};
- document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
- el.classList.add("active");
-}
-function addLog(msg){
- const d=document.createElement("div");d.className="log-item";d.textContent=msg;
- log.prepend(d);
-}
-function spawnBubbles(count,tint){
- bubbles.innerHTML="";
- for(let i=0;i<count;i++){
-  const b=document.createElement("span");b.className="bubble";
-  const sz=5+Math.random()*9;
-  b.style.width=b.style.height=sz+"px";
-  b.style.left=(12+Math.random()*76)+"%";
-  b.style.setProperty("--d",(1.1+Math.random()*1.4)+"s");
-  if(tint)b.style.background=tint;
-  bubbles.appendChild(b);
- }
-}
-function evaluateReactions(){
- let color="rgba(56,189,248,.48)",state="Clear",ph="7.0";
- if(added.has("CuSO4")){color="rgba(2,132,199,.78)";state="Blue soln";}
- if(added.has("HCl")){ph="1.5";color="rgba(250,204,21,.34)";}
- if(added.has("NaOH")){ph="13.2";color="rgba(110,231,183,.42)";}
- if(added.has("CuSO4")&&added.has("NaOH")){
-  pptColor="#0284c7";pptHeight=24;state="Cu(OH)₂ ppt";
-  addLog("Reaction: Cu²⁺ + 2OH⁻ → Cu(OH)₂ (pale blue ppt).");
- }
- if(added.has("AgNO3")&&added.has("HCl")){
-  pptColor="#f8fafc";pptHeight=22;state="AgCl white ppt";
-  addLog("Reaction: Ag⁺ + Cl⁻ → AgCl (curdy white ppt).");
- }
- if(added.has("AgNO3")&&added.has("KI")){
-  pptColor="#facc15";pptHeight=22;state="AgI yellow ppt";
-  addLog("Reaction: Ag⁺ + I⁻ → AgI (yellow ppt).");
- }
- if(added.has("HCl")&&added.has("NaOH")){
-  temp=Math.max(temp,42);state="Neutralized";
-  addLog("Exothermic neutralization: H⁺ + OH⁻ → H₂O.");
- }
- if(added.has("Cl2")){color="rgba(163,230,53,.45)";spawnBubbles(14,"rgba(217,249,157,.75)");}
- if(added.has("CO2")||added.has("H2")||added.has("O2")||added.has("NH3")){spawnBubbles(10);}
-
- liq.style.height=Math.min(82,18+vol*0.45)+"%";
- liq.style.background=color;
- if(pptHeight>0){ppt.style.background=pptColor;ppt.style.height=pptHeight+"px";ppt.style.opacity=".92";}
- kVol.textContent=vol+" mL";kTemp.textContent=Math.round(temp)+" °C";kState.textContent=state;
- chemStatus.innerHTML=`<b>Contents:</b> ${[...added].join(", ")||"Empty"} &nbsp;|&nbsp; <b>pH:</b> ${ph} &nbsp;|&nbsp; <b>Temp:</b> ${Math.round(temp)}°C`;
-}
-function addSelected(){
- added.add(selected.id);
- if(selected.kind==="liq"){vol+=25;addLog(`Added 25 mL ${selected.id}.`);}
- else{addLog(`Bubbled ${selected.id} gas into vessel.`);}
- evaluateReactions();
-}
-function toggleBurner(){
- burnerOn=!burnerOn;flame.classList.toggle("on",burnerOn);
- addLog(burnerOn?"Bunsen burner ignited.":"Bunsen burner turned off.");
-}
-function stirMix(){
- spawnBubbles(12);
- addLog("Mixed contents with glass rod.");
- evaluateReactions();
-}
-function resetLab(){
- added.clear();vol=0;temp=25;pptHeight=0;ppt.style.opacity="0";bubbles.innerHTML="";
- liq.style.height="0%";burnerOn=false;flame.classList.remove("on");
- evaluateReactions();addLog("Beaker rinsed & reset.");
-}
-renderChips();evaluateReactions();
-
-// Physics Lab
-function calcCircuit(){
- const v=+vRange.value,r=+rRange.value,i=v/r,p=v*i;
- vLbl.textContent=v+" V";rLbl.textContent=r+" Ω";
- iOut.textContent=i.toFixed(2)+" A";pOut.textContent=p.toFixed(1)+" W";
- lOut.textContent=p>35?"Very Bright":p>12?"Bright":"Dim";
-}
-function calcLens(){
- const f=+fRange.value,u=+uRange.value;
- fLbl.textContent=f+" cm";uLbl.textContent=u+" cm";
- const denom=(-u)+f;
- if(Math.abs(denom)<.01){vOut.textContent="∞";mOut.textContent="--";tOut.textContent="At focus";return;}
- const v=(f*(-u))/denom,m=v/(-u);
- vOut.textContent=v.toFixed(1)+" cm";mOut.textContent=m.toFixed(2)+"x";
- tOut.textContent=v>0?"Real, Inv":"Virtual";
-}
-calcCircuit();calcLens();
-
-// Oscilloscope
-const ctx=scope.getContext("2d");let t=0;
-(function drawScope(){
- t+=.06;
- ctx.clearRect(0,0,scope.width,scope.height);
- ctx.strokeStyle="rgba(125,211,252,.18)";ctx.beginPath();
- ctx.moveTo(0,scope.height/2);ctx.lineTo(scope.width,scope.height/2);ctx.stroke();
-
- const freq=+frRange.value,amp=+amRange.value;
- ctx.strokeStyle="#34d399";ctx.lineWidth=2.5;ctx.beginPath();
- for(let x=0;x<scope.width;x++){
-  const y=scope.height/2+Math.sin(x*0.025*freq+t)*amp;
-  if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
- }
- ctx.stroke();
- requestAnimationFrame(drawScope);
-})();
+renderChips();selectExp("cell");setVolt(6);
 </script>
 </body>
 </html>
