@@ -20,9 +20,35 @@ canvas{width:100%;background:#0a1c30;border:1px solid #35e0ff55;border-radius:14
 .box{overflow-x:auto}
 table{width:100%;border-collapse:collapse;margin-top:8px;text-align:center}
 td,th{border:1px solid #35e0ff44;padding:4px 8px}
+#intro{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;background:radial-gradient(#15406b,#040b14);transition:opacity .7s,visibility .7s}
+#intro.go{opacity:0;visibility:hidden}
+.atom{width:180px;height:180px;position:relative}
+.atom i{position:absolute;inset:60px 0;border:2px solid #35e0ff;border-radius:50%;animation:orb 2s linear infinite;rotate:calc(var(--n)*60deg)}
+.atom i:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#ffd84d;box-shadow:0 0 18px #ffd84d;offset-path:ellipse(50% 50%);animation:run 1.6s linear infinite;animation-delay:calc(var(--n)*-.5s)}
+.atom:after{content:"";position:absolute;inset:72px;border-radius:50%;background:#ff6b8b;box-shadow:0 0 40px #ff6b8b;animation:pulse 1s infinite alternate}
+@keyframes run{to{offset-distance:100%}}
+@keyframes orb{50%{filter:drop-shadow(0 0 10px #35e0ff)}}
+@keyframes pulse{to{scale:1.25}}
+#star{position:fixed;right:12px;bottom:12px;background:#ffd84d;color:#071321;border-radius:20px;padding:6px 14px;font-weight:700}
+#star.pop{animation:pulse .3s 2 alternate}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;border:0;border-radius:0;box-shadow:none;background:none;animation:none}
+#menu{position:sticky;top:8px;z-index:5;display:flex;gap:8px;justify-content:center;padding:8px;border-radius:30px}
+#menu,.card,#ctl,.box,#help{background:#ffffff12;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff2e;box-shadow:0 8px 30px #0006}
+#ctl,.box,#help{padding:10px;border-radius:16px;margin:10px 0}
+#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px}
+.card{padding:14px;border-radius:18px;transition:.3s}.card:hover{transform:translateY(-4px);box-shadow:0 0 22px #35e0ff88}
+.card summary{font-weight:700;cursor:pointer}
+#find{padding:10px;margin-top:10px;border-radius:12px;border:1px solid #35e0ff;background:#0008;color:#fff;font:inherit}
+body:not([data-p="p"]) :is(#lv,#nav,#help,#c,#ctl,.box){display:none}
+body[data-p="p"] :is(#pages,#find){display:none}
 </style>
 </head>
 <body>
+<div id="intro"><div class="atom"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i></div>
+<h1>මගේ විද්‍යාගාරය</h1><p>අතින් කරලා බලන්න. විද්‍යාව තේරුම් ගන්න.</p><button id="start">🚀 පටන් ගමු</button></div>
+<div id="star">⭐ 0</div>
+<canvas id="bg"></canvas><div id="menu"></div><input id="find" type="search" placeholder="🔍 හොයන්න" style="width:100%"><div id="pages"></div>
+<nav id="lv"></nav>
 <h1>⚗️ මගේ විද්‍යාගාරය</h1>
 <nav id="nav"></nav>
 <p id="help"></p>
@@ -88,7 +114,38 @@ const labs=[
   x.globalCompositeOperation="lighter";x.globalAlpha=.35;
   parts.forEach(p=>{p.y-=3;p.x+=(400-p.x)*.03+(Math.random()-.5)*3;p.l-=.02;dot(p.x,p.y,18*p.l+1,col,20)});
   x.globalAlpha=1;x.globalCompositeOperation="source-over";parts=parts.filter(p=>p.l>0);
-  if(this.k){line(250,230,392,240,"#ddd",3);dot(398,240,7,"#fff",15);text(this.k+" → "+salts[this.k][1],250,60,24,col)}}}
+  if(this.k){line(250,230,392,240,"#ddd",3);dot(398,240,7,"#fff",15);text(this.k+" → "+salts[this.k][1],250,60,24,col)}}},
+{name:"හුක් නියමය",help:"ස්කන්ධය වෙනස් කර දුන්නේ විතතිය මනින්න. F = kx",
+ s:[["m","ස්කන්ධය (g)",0,500,50,100]],cols:["F (N)","x (cm)","k (N/m)"],
+ rec(){const F=v.m*9.81/1000,e=F/25;return[F.toFixed(2),(e*100).toFixed(1),e?(F/e).toFixed(1):"—"]},
+ draw(){const e=v.m*9.81/25000,y=180+e*1000+Math.sin(T*6)*3;rect(320,30,160,14,"#8a6a4a");
+  for(let i=0;i<16;i++)line(i?400+(i%2?22:-22):400,44+i*(y-44)/16,i<15?400+(i%2?-22:22):400,44+(i+1)*(y-44)/16,"#cde",3);
+  rect(365,y,70,50,"#ffb347");text(v.m+" g",375,y+32,18,"#222");text("x = "+(e*100).toFixed(1)+" cm",500,200,24)}},
+{name:"ප්‍රක්ෂිප්ත චලිතය",help:"කෝණය සහ වේගය වෙනස් කර පරාසය බලන්න.",
+ s:[["a","කෝණය °",10,80,5,45],["p","වේගය m/s",10,30,1,20]],cols:["කෝණය °","u (m/s)","පරාසය (m)"],
+ rec(){return[v.a,v.p,(v.p*v.p*Math.sin(v.a*Math.PI/90)/9.81).toFixed(1)]},
+ draw(){const r=v.a*Math.PI/180,f=2*v.p*Math.sin(r)/9.81,at=t=>[30+8*v.p*Math.cos(r)*t,410-8*(v.p*Math.sin(r)*t-4.905*t*t)];
+  line(0,410,800,410);for(let i=0;i<=40;i++)dot(...at(f*i/40),2,"#fff6");dot(...at(T%f),10,"#ff6b8b",20);text("පරාසය = "+this.rec()[2]+" m",30,40,22)}},
+{name:"ආලෝක වර්තනය",help:"පතන කෝණය වෙනස් කරන්න. n = sin i / sin r",
+ s:[["i","පතන කෝණය °",0,85,5,45],["n","වර්තන අංකය",1.3,2.4,0.1,1.5]],cols:["i °","r °","n"],
+ rec(){const r=Math.asin(Math.sin(v.i*Math.PI/180)/v.n);return[v.i,(r*180/Math.PI).toFixed(1),v.n]},
+ draw(){const i=v.i*Math.PI/180,r=Math.asin(Math.sin(i)/v.n),a=400-200*Math.sin(i),b=225-200*Math.cos(i),c=400+200*Math.sin(r),d=225+200*Math.cos(r);
+  rect(0,225,800,225,"#35e0ff33");line(400,20,400,430,"#fff6",1,[6,6]);line(a,b,400,225,"#ffd84d",4);line(400,225,c,d,"#ffd84d",4);
+  const k=T%1;dot(a+(400-a)*k,b+(225-b)*k,6,"#fff",15);dot(400+(c-400)*k,225+(d-225)*k,6,"#fff",15);text("r = "+this.rec()[1]+"°",560,300,24)}},
+{name:"බොයිල් නියමය",help:"නියත උෂ්ණත්වයේදී පරිමාව වෙනස් කරන්න. PV = නියතයක්",
+ s:[["V","පරිමාව cm³",10,60,5,40]],cols:["V (cm³)","P (kPa)","PV"],
+ rec(){return[v.V,(4000/v.V).toFixed(1),4000]},
+ init(){this.p=Array.from({length:40},()=>[Math.random(),Math.random(),Math.random()-.5,Math.random()-.5])},
+ draw(dt){const w=v.V*10;x.strokeStyle="#cde";x.lineWidth=4;x.strokeRect(100,130,600,200);rect(100+w,132,20,196,"#8796a5");rect(120+w,220,620-w,18,"#8796a5");
+  this.p.forEach(p=>{[0,1].forEach(j=>{p[j]+=p[j+2]*dt*(j?1.6:600/w);if(p[j]<0||p[j]>1){p[j+2]*=-1;p[j]=Math.max(0,Math.min(1,p[j]))}});dot(105+p[0]*(w-10),135+p[1]*190,5,"#7dff9b",8)});
+  text("P = "+this.rec()[1]+" kPa",100,80,26)}},
+{name:"ජල විද්‍යුත් විච්ඡේදනය",help:"ධාරාව වෙනස් කර H₂ සහ O₂ පරිමා සසඳන්න (කාලය 60 ගුණයකින් වේගවත්).",
+ s:[["I","ධාරාව A",0.1,2,0.1,1]],btn:[["නැවත අරඹන්න",()=>labs[9].init()]],cols:["H₂ (cm³)","O₂ (cm³)","අනුපාතය"],
+ rec(){const h=this.h||0;return[h.toFixed(1),(h/2).toFixed(1),"2 : 1"]},
+ init(){this.h=0},
+ draw(dt){if(this.h<100)this.h+=v.I*dt*60*24000/(2*96485);rect(150,230,500,180,"#35a0ff33");
+  [[280,this.h,"H₂ (− කැතෝඩය)",14],[520,this.h/2,"O₂ (+ ඇනෝඩය)",7]].forEach(([a,g,n,m])=>{x.strokeStyle="#cde";x.lineWidth=2;x.strokeRect(a-30,80,60,300);rect(a-29,81,58,g*2.5,"#ffffff22");rect(a-4,350,8,60,"#999");
+   if(this.h<100)for(let k=0;k<m;k++){const f=(T*.6+k/m)%1;dot(a+Math.sin(k*7)*18,350-f*(268-g*2.5),3,"#fff",8)}text(n,a-60,60);text(g.toFixed(1)+" cm³",a+40,130)})}}
 ];
 function add(n){labs[3].n=Math.min(50,+(labs[3].n+n).toFixed(1))}
 function fresh(){labs[3].init();rows=[];table()}
@@ -104,8 +161,72 @@ function open(l){cur=l;rows=[];parts=[];v={};l.init&&l.init();
  table()}
 labs.forEach(l=>button($("nav"),l.name,()=>open(l)));
 open(labs[0]);
+$("start").onclick=()=>$("intro").classList.add("go");
+const level=["A","OA","OA","A","OA","O","A","OA","A","O"];
+[["","සියල්ල"],["O","O/L"],["A","A/L"]].forEach(([k,n])=>{const b=button($("lv"),n,()=>{
+ [...$("lv").children].forEach(c=>c.className=c===b?"on":"");
+ [...$("nav").children].forEach((c,i)=>c.hidden=!level[i].includes(k));
+ open(labs[level.findIndex(l=>l.includes(k))])});if(!k)b.className="on"});
+let stars=0;
+$("ctl").addEventListener("click",e=>{if(e.target.textContent.startsWith("📝")){const s=$("star");s.textContent="⭐ "+ ++stars;s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop")}});
 let last=0;
 requestAnimationFrame(function loop(ms){const dt=Math.min((ms-last)/1000,.05)||0;last=ms;T+=dt;x.clearRect(0,0,800,450);cur.draw(dt);requestAnimationFrame(loop)});
+
+// පාඩම්: මාතෘකාව|සූත්‍රය|විස්තරය|මට්ටම
+const lessons=`චලිතය|v = u + at|ඒකාකාර ත්වරණයෙන් වේගය වෙනස් වීම.|O/L
+නිව්ටන් නියම|F = ma|සම්ප්‍රයුක්ත බලය ත්වරණයක් ඇති කරයි.|O/L
+ඝර්ෂණය|F = μR|ස්පර්ශ පෘෂ්ඨ අතර චලිතයට විරුද්ධ බලය.|A/L
+ගම්‍යතාව|p = mv|බාහිර බල නැති විට මුළු ගම්‍යතාව සංරක්ෂණය වේ.|A/L
+කාර්යය|W = Fs|බලයේ දිශාවට විස්ථාපනයක් වූ විට කාර්යය කෙරේ.|O/L
+ශක්තිය|Ek = ½mv²|චලිත වස්තුවක ඇති ශක්තිය.|O/L
+ජවය|P = W/t|කාර්යය කිරීමේ ශීඝ්‍රතාව.|O/L
+ඝනත්වය|ρ = m/V|ඒකක පරිමාවක ස්කන්ධය.|O/L
+පීඩනය|P = F/A|ඒකක වර්ගඵලයකට ලම්බ බලය.|O/L
+උඩුකුරු තෙරපුම|U = Vρg|විස්ථාපිත තරලයේ බරට සමාන බලය.|O/L
+ඝූර්ණය|τ = Fd|හැරවීමේ බලපෑම.|O/L
+තරංග|v = fλ|තරංග වේගය, සංඛ්‍යාතය හා තරංග ආයාමය.|O/L
+ධ්වනිය|f = v/λ|ධ්වනිය ගමන් කිරීමට මාධ්‍යයක් අවශ්‍යයි.|O/L
+පරාවර්තනය|i = r|පතන හා පරාවර්තන කෝණ සමානයි.|O/L
+වර්තනය|n = sin i / sin r|මාධ්‍ය මාරු වන විට ආලෝකය නැමේ.|A/L
+විද්‍යුත් ධාරාව|Q = It|ආරෝපණ ගලා යාම.|O/L
+විද්‍යුත් ජවය|P = VI|විද්‍යුත් ශක්තිය වැය වන ශීඝ්‍රතාව.|O/L
+තාප ධාරිතාව|Q = mcθ|උෂ්ණත්වය නැංවීමට අවශ්‍ය තාපය.|O/L
+ගුරුත්වාකර්ෂණය|F = Gm₁m₂/r²|ස්කන්ධ අතර ආකර්ෂණය.|A/L
+පරිපූර්ණ වායු|PV = nRT|පීඩනය, පරිමාව හා උෂ්ණත්වය අතර සම්බන්ධය.|A/L
+පරමාණු ව්‍යුහය|A = Z + N|ප්‍රෝටෝන, නියුට්‍රෝන සහ ඉලෙක්ට්‍රෝන.|O/L
+ආවර්තිතා වගුව|Z|මූලද්‍රව්‍ය පරමාණුක ක්‍රමාංකය අනුව පෙළගැසේ.|O/L
+අයනික බන්ධන|Na⁺Cl⁻|ඉලෙක්ට්‍රෝන මාරු වීමෙන් සෑදේ.|O/L
+සහසංයුජ බන්ධන|H–H|ඉලෙක්ට්‍රෝන යුගල හවුලේ තබා ගැනේ.|O/L
+මවුලය|n = m/M|මවුලයක අංශු 6.022×10²³ කි.|O/L
+සාන්ද්‍රණය|c = n/V|ද්‍රාවණ පරිමාවක ඇති ද්‍රාව්‍ය ප්‍රමාණය.|O/L
+අම්ල හා භෂ්ම|pH = −log[H⁺]|25°C දී pH 7 උදාසීනයි.|A/L
+ප්‍රතික්‍රියා ශීඝ්‍රතාව|Δc/Δt|උෂ්ණත්වය, සාන්ද්‍රණය, උත්ප්‍රේරක බලපායි.|O/L
+රසායනික සමතුලිතතාව|Kc|ඉදිරි හා ආපසු ශීඝ්‍රතා සමාන වේ.|A/L
+ඔක්සිකරණය|OIL RIG|ඉලෙක්ට්‍රෝන පිටවීම ඔක්සිකරණයයි.|A/L
+විද්‍යුත් විච්ඡේදනය|2H₂O → 2H₂ + O₂|විදුලියෙන් සංයෝග බිඳීම.|O/L
+කාබනික රසායනය|CₙH₂ₙ₊₂|ඇල්කේන යනු සංතෘප්ත හයිඩ්‍රොකාබනයි.|O/L
+තාප රසායනය|ΔH|තාපදායක ප්‍රතික්‍රියාවක ΔH ඍණයි.|A/L`;
+const tools=`🧪 පරීක්ෂා නළය|ද්‍රව්‍ය සුළු ප්‍රමාණ මිශ්‍ර කිරීමට හා රත් කිරීමට.
+⚗️ කේතු ප්ලාස්කුව|අනුමාපනයේදී ද්‍රාවණය කලවම් කිරීමට.
+📏 බියුරෙට්ටුව|පිටකරන ද්‍රව පරිමාව නිවැරදිව මැනීමට.
+💧 පිපෙට්ටුව|නියත ද්‍රව පරිමාවක් ගැනීමට.
+🥛 බීකරය|ද්‍රව තැබීමට හා මිශ්‍ර කිරීමට. නිවැරදි මිනුම්වලට නොවේ.
+🔥 බන්සන් දාහකය|රත් කිරීමට. වාත සිදුර ඇරිය විට නිල් දැල්ලක් ලැබේ.
+🌡️ උෂ්ණත්වමානය|උෂ්ණත්වය මැනීමට.
+⚖️ තුලාව|ස්කන්ධය මැනීමට.
+🔌 ඇමීටරය|ධාරාව මනී. පරිපථයට ශ්‍රේණිගතව සවි කරයි.
+🔋 වෝල්ට්මීටරය|විභව අන්තරය මනී. සමාන්තරගතව සවි කරයි.
+🔍 උත්තල කාචය|ආලෝක කිරණ අභිසාරී කරයි.
+🔬 අන්වීක්ෂය|ඉතා කුඩා දේ විශාල කර බැලීමට.`;
+document.body.dataset.p="p";
+const card=(h,b)=>`<details class="card"><summary>${h}</summary>${b}</details>`;
+function pages(){const p=document.body.dataset.p,q=$("find").value.trim();
+ $("pages").innerHTML=(p==="l"?lessons:tools).split("\n").filter(r=>r.includes(q)).map(r=>{const[a,b,c,d]=r.split("|");return p==="l"?card(a+" · "+d,`<h3>${b}</h3><p>${c}</p>`):card(a,`<p>${b}</p>`)}).join("")}
+[["p","🧪 Practicals"],["l","📚 පාඩම්"],["t","🔬 උපකරණ"]].forEach(([k,n])=>{const m=button($("menu"),n,()=>{document.body.dataset.p=k;[...$("menu").children].forEach(c=>c.className=c===m?"on":"");pages()});if(k==="p")m.className="on"});
+$("find").oninput=pages;
+const g=$("bg").getContext("2d"),items=Array.from({length:28},(_,i)=>({e:["⚛️","🧪","⚗️","🔬","🧲","💡","🧬"][i%7],x:Math.random(),y:Math.random(),v:.01+Math.random()*.03}));
+let t0=0;requestAnimationFrame(function bg(ms){const c=$("bg"),dt=Math.min((ms-t0)/1000,.05);t0=ms;if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+ g.clearRect(0,0,c.width,c.height);g.globalAlpha=.3;g.font="30px serif";items.forEach((o,i)=>{o.y=(o.y-o.v*dt+1)%1;g.fillText(o.e,o.x*c.width+Math.sin(ms/1500+i)*25,o.y*c.height)});requestAnimationFrame(bg)});
 </script>
 </body>
 </html>
